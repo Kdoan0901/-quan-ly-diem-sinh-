@@ -69,4 +69,4 @@ matplotlib.pyplot.ylabel("Họ và tên")
 matplotlib.pyplot.xlim(0, 10)
 st.pyplot(matplotlib.pyplot.gcf())
 
-st.caption("Người tạo ứng dụng: Dương Thị Kiều Doãn - MSSV:051308010095"
+st.caption("Người tạo ứng dụng: Dương Thị Kiều Doãn - MSSV:051308010095")
