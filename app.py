@@ -1,7 +1,8 @@
-import streamlit
+import streamlit as st
 import pandas
 import matplotlib.pyplot
-streamlit.title("QUẢN LÝ ĐIỂM SINH VIÊN")
+
+st.title("QUẢN LÝ ĐIỂM SINH VIÊN")
 
 # 1. Tạo frame
 hoten = ["Mai Duy Chí Bảo", "Trần Đại Thành Công", "Hà Phúc Gia Gia", "Biện Vũ Khải", "Nguyễn Thị Ngọc Linh", "Lê Thảo My", "Đỗ Phương Thảo", "Phạm Thanh Tuấn Tú", "Võ Anh Vy", "Cao Bảo Yến"]
@@ -68,4 +69,4 @@ matplotlib.pyplot.ylabel("Họ và tên")
 matplotlib.pyplot.xlim(0, 10)
 st.pyplot(matplotlib.pyplot.gcf())
 
-st.caption("Người tạo ứng dụng: Dương Thị Kiều Doãn - MSSV: 051308010095")
+st.caption("Người tạo ứng dụng: Dương Thị Kiều Doãn - MSSV:051308010095"
