@@ -16,7 +16,7 @@ tongket = []
 for i in range(10):
     diemtong = round(chuyencan[i] * 0.2 + giuaky[i] * 0.3 + cuoiky[i] * 0.5, 1)
     tongket.append(diemtong)
-dataframe["Tong_ket"] = tongket
+dataframe_hienthi = dataframe.rename(columns={"Tong_ket": "Điểm tổng kết"})
 
 # 3. Xếp loại
 xeploai = []
@@ -29,8 +29,8 @@ for i in range(10):
         xeploai.append("Trung bình")
     else:
         xeploai.append("Yếu")
-dataframe["Xep_loai"] = xeploai
-
+dataframe_hienthi = dataframe.rename(columns={"Xep_loai": "Xếp loại"})
+st.dataframe(dataframe_hienthi)
 st.dataframe(dataframe)
 
 # 4. Thống kê
