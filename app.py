@@ -1,67 +1,89 @@
-import streamlit
-import pandas
-import matplotlib.pyplot
+import streamlit as st
+import pandas as pd
+import matplotlib.pyplot as plt
 
-streamlit.title("QUẢN LÝ ĐIỂM SINH VIÊN")
+st.set_page_config(page_title="Quản lý điểm sinh viên", layout="wide")
+st.title("Hệ thống quản lý điểm sinh viên")
 
-# 1. Tạo frame
-st.subheader("Bảng điểm  xếp loại")
-hoten = ["Mai Duy Chí Bảo", "Trần Đại Thành Công", "Hà Phúc Gia Gia", "Biện Vũ Khải", "Nguyễn Thị Ngọc Linh", "Lê Thảo My", "Đỗ Phương Thảo", "Phạm Thanh Tuấn Tú", "Võ Anh Vy", "Cao Bảo Yến"]
-chuyencan = [8.0, 9.0, 7.0, 9.5, 8.0, 6.0, 9.0, 7.5, 8.5, 9.5]
-giuaky = [7.5, 8.0, 6.5, 9.0, 7.0, 5.5, 8.5, 6.5, 7.0, 9.0]
-cuoiky = [8.0, 8.0, 6.5, 9.0, 7.5, 6.0, 8.5, 7.0, 7.5, 9.5]
-dataframe = pandas.DataFrame({"Họ và tên": hoten, "Điểm chuyên cần": chuyencan, "Điểm giữa kỳ": giuaky, "Điểm cuối kỳ": cuoiky})
+# 1. Đọc dữ liệu (đổi lại đường dẫn/tên file cho khớp repo của bạn)
+@st.cache_data
+def load_data(file_path):
+    return pd.read_csv(file_path)
 
-# 2. Tính điểm tổng kết
-tongket = []
-for i in range(10):
-    diemtong = round(chuyencan[i] * 0.2 + giuaky[i] * 0.3 + cuoiky[i] * 0.5, 1)
-    tongket.append(diemtong)
-dataframe["Tong_ket"] = tongket
+uploaded_file = st.file_uploader("Tải file điểm (.csv hoặc .xlsx)", type=["csv", "xlsx"])
 
-# 3. Xếp loại
-xeploai = []
-for i in range(10):
-    if tongket[i] >= 8.5: xeploai.append("Giỏi")
-    elif tongket[i] >= 7.0: xeploai.append("Khá")
-    elif tongket[i] >= 5.0: xeploai.append("Trung bình")
-    else: xeploai.append("Yếu")
-dataframe["Xep_loai"] = xeploai
+if uploaded_file is not None:
+    if uploaded_file.name.endswith(".csv"):
+        dataframe = pd.read_csv(uploaded_file)
+    else:
+        dataframe = pd.read_excel(uploaded_file)
+else:
+    # Fallback nếu bạn có sẵn file trong repo GitHub
+    dataframe = load_data("diem_sinh_vien.csv")
 
-streamlit.dataframe(dataframe.rename(columns={"Tong_ket": "Điểm tổng kết", "Xep_loai": "Xếp loại"}))
+# Chuẩn hóa tên cột nếu cần (ưu tiên giữ đúng Điểm tổng kết & Xếp loại)
+cols = list(dataframe.columns)
 
-# 4. Thống kê
-st.subheader("Thống kê lớp")
-tong = 0; sodat = 0; caonhat = tongket[0]; thapnhat = tongket[0]; tencao = hoten[0]; tenthap = hoten[0]
-for i in range(10):
-    tong = tong + tongket[i]
-    if tongket[i] >= 5.0: sodat = sodat + 1
-    if tongket[i] > caonhat: caonhat = tongket[i]; tencao = hoten[i]
-    if tongket[i] < thapnhat: thapnhat = tongket[i]; tenthap = hoten[i]
-tblop = round(tong / 10, 2)
-streamlit.write("Điểm trung bình lớp:", tblop)
-streamlit.write("Cao nhất:", tencao, "-", caonhat)
-streamlit.write("Thấp nhất:", tenthap, "-", thapnhat)
-streamlit.write("Số sinh viên đạt:", sodat)
+# --- MỤC 1: BẢNG ĐIỂM ---
+st.subheader("Bảng điểm & xếp loại")
+st.dataframe(dataframe, use_container_width=True)
 
+# --- MỤC 2: TRA CỨU ĐIỂM SINH VIÊN ---
 st.subheader("Tra cứu điểm sinh viên")
-tenchon = streamlit.selectbox("Chọn sinh viên để xem điểm:", hoten)
-vitri = hoten.index(tenchon)
-streamlit.write("Điểm chuyên cần:", chuyencan[vitri])
-streamlit.write("Điểm giữa kỳ:", giuaky[vitri])
-streamlit.write("Điểm cuối kỳ:", cuoiky[vitri])
-streamlit.write("Điểm tổng kết:", tongket[vitri])
-streamlit.write("Xếp loại:", xeploai[vitri])
+tu_khoa = st.text_input("Nhập họ tên hoặc MSSV để tìm kiếm", placeholder="VD: Kiều Doãn hoặc 051308010095")
 
-# 5. Trực quan hóa
-st.subheader("Biểu đồ tổng kết điểm")
-matplotlib.pyplot.figure(figsize=(10, 5))
-matplotlib.pyplot.barh(hoten, tongket)
-matplotlib.pyplot.gca().invert_yaxis()
-matplotlib.pyplot.title("Biểu đồ điểm tổng kết của 10 sinh viên")
-matplotlib.pyplot.xlabel("Điểm tổng kết")
-matplotlib.pyplot.ylabel("Họ và tên")
-matplotlib.pyplot.xlim(0, 10)
-streamlit.pyplot(matplotlib.pyplot.gcf())
+if tu_khoa.strip():
+    mask = pd.Series(False, index=dataframe.index)
+    for col in cols:
+        if any(k in col.lower() for k in ["tên", "ten", "mssv", "mã", "ma", "id"]):
+            mask = mask | dataframe[col].astype(str).str.contains(tu_khoa.strip(), case=False, na=False)
+    ket_qua = dataframe[mask]
 
-streamlit.markdown("<p style='font-size:12px;color:gray;'>Người tạo ứng dụng: Dương Thị Kiều Doãn - MSSV: 051308010095</p>", unsafe_allow_html=True)
+    if ket_qua.empty:
+        st.info("Không tìm thấy sinh viên phù hợp.")
+    else:
+        st.caption(f"Tìm thấy {len(ket_qua)} kết quả:")
+        st.dataframe(ket_qua, use_container_width=True)
+
+# --- MỤC 3: THỐNG KÊ LỚP ---
+st.subheader("Thống kê lớp")
+
+c1, c2, c3 = st.columns(3)
+c1.metric("Sĩ số", len(dataframe))
+
+if "Điểm tổng kết" in dataframe.columns:
+    diem_tb = pd.to_numeric(dataframe["Điểm tổng kết"], errors="coerce").mean()
+    c2.metric("Điểm trung bình", f"{diem_tb:.2f}" if pd.notna(diem_tb) else "N/A")
+else:
+    c2.metric("Điểm trung bình", "Chưa có cột")
+
+if "Xếp loại" in dataframe.columns:
+    top_loai = dataframe["Xếp loại"].mode()
+    c3.metric("Xếp loại phổ biến", top_loai.iloc[0] if not top_loai.empty else "N/A")
+else:
+    c3.metric("Xếp loại phổ biến", "Chưa có cột")
+
+col_chart1, col_chart2 = st.columns(2)
+
+if "Điểm tổng kết" in dataframe.columns:
+    with col_chart1:
+        fig, ax = plt.subplots()
+        diem_num = pd.to_numeric(dataframe["Điểm tổng kết"], errors="coerce").dropna()
+        ax.hist(diem_num, bins=10, edgecolor="black")
+        ax.set_title("Phân bố Điểm tổng kết")
+        ax.set_xlabel("Điểm tổng kết")
+        ax.set_ylabel("Số sinh viên")
+        st.pyplot(fig)
+
+if "Xếp loại" in dataframe.columns:
+    with col_chart2:
+        fig2, ax2 = plt.subplots()
+        counts = dataframe["Xếp loại"].value_counts()
+        ax2.barh(counts.index.astype(str), counts.values)
+        ax2.invert_yaxis()
+        ax2.set_title("Thống kê Xếp loại")
+        ax2.set_xlabel("Số lượng")
+        st.pyplot(fig2)
+
+st.divider()
+st.caption("Thực hiện: Dương Thị Kiều Doãn - MSSV: 051308010095")
