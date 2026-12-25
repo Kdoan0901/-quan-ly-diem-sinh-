@@ -30,6 +30,7 @@ dataframe["Xep_loai"] = xeploai
 streamlit.dataframe(dataframe.rename(columns={"Tong_ket": "Điểm tổng kết", "Xep_loai": "Xếp loại"}))
 
 # 4. Thống kê
+st.subheader("Thống kê lớp")
 tong = 0; sodat = 0; caonhat = tongket[0]; thapnhat = tongket[0]; tencao = hoten[0]; tenthap = hoten[0]
 for i in range(10):
     tong = tong + tongket[i]
@@ -42,6 +43,7 @@ streamlit.write("Cao nhất:", tencao, "-", caonhat)
 streamlit.write("Thấp nhất:", tenthap, "-", thapnhat)
 streamlit.write("Số sinh viên đạt:", sodat)
 
+st.subheader("Tra cứu điểm sinh viên")
 tenchon = streamlit.selectbox("Chọn sinh viên để xem điểm:", hoten)
 vitri = hoten.index(tenchon)
 streamlit.write("Điểm chuyên cần:", chuyencan[vitri])
@@ -51,6 +53,7 @@ streamlit.write("Điểm tổng kết:", tongket[vitri])
 streamlit.write("Xếp loại:", xeploai[vitri])
 
 # 5. Trực quan hóa
+st.subheader("Biểu đồ điểm tổng kết")
 matplotlib.pyplot.figure(figsize=(10, 5))
 matplotlib.pyplot.barh(hoten, tongket)
 matplotlib.pyplot.gca().invert_yaxis()
